@@ -14,17 +14,19 @@ export class NewsController {
       source?: string;
       category?: string;
       keyword?: string;
+      market?: string;
       page?: number;
       limit?: number;
     };
   }>, reply: FastifyReply) {
-    const { source, category, keyword, page, limit } = request.query;
+    const { source, category, keyword, market, page, limit } = request.query;
 
     try {
       const result = await newsService.getNewsList({
         source,
         category,
         keyword,
+        market,
         page: page || 1,
         limit: limit || 20,
       });

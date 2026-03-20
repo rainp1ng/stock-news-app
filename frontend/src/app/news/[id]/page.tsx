@@ -1,30 +1,33 @@
 'use client';
 
-import { use } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, Eye, ExternalLink, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import Link from 'next/link';
 import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import 'dayjs/locale/zh-cn';
 import { Header, Loading, ErrorMessage, EmptyState } from '@/components';
 import { newsApi } from '@/services/api';
 import { SOURCE_MAP, SENTIMENT_MAP } from '@/types';
 
-interface NewsDetailPageProps {
-  params: Promise<{ id: string }>;
-}
+dayjs.extend(relativeTime);
+dayjs.locale('zh-cn');
 
-export default function NewsDetailPage({ params }: NewsDetailPageProps) {
-  const { id } = use(params);
+export default function NewsDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
 
   // 获取资讯详情
-  const { 
-    data, 
-    isLoading, 
+  const {
+    data,
+    isLoading,
     error,
-    refetch 
+    refetch
   } = useQuery({
     queryKey: ['news', id],
     queryFn: () => newsApi.getDetail(id),
+    enabled: !!id,
   });
 
   const news = data?.data;
@@ -47,7 +50,7 @@ export default function NewsDetailPage({ params }: NewsDetailPageProps) {
       <Header />
       <main className="max-w-3xl mx-auto px-4 py-6">
         {/* 返回按钮 */}
-        <Link 
+        <Link
           href="/news"
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
         >
@@ -74,12 +77,12 @@ export default function NewsDetailPage({ params }: NewsDetailPageProps) {
               {sourceInfo && (
                 <span className="font-medium text-gray-700">{sourceInfo.name}</span>
               )}
-              
+
               {/* 发布时间 */}
               <span>
                 {dayjs(news.publishTime).format('YYYY-MM-DD HH:mm')}
               </span>
-              
+
               {/* 浏览量 */}
               <span className="flex items-center gap-1">
                 <Eye className="w-4 h-4" />
@@ -105,7 +108,7 @@ export default function NewsDetailPage({ params }: NewsDetailPageProps) {
                 {news.relatedStocks.map((stock) => (
                   <Link
                     key={stock.code}
-                    href={`/stocks/${stock.code}`}
+                    href={`/stock/${stock.code}`}
                     className="tag-blue hover:bg-blue-200 transition-colors"
                   >
                     {stock.name}
@@ -124,7 +127,7 @@ export default function NewsDetailPage({ params }: NewsDetailPageProps) {
 
             {/* 正文 */}
             <div className="prose prose-gray max-w-none mb-6">
-              {news.content.split('\n').map((paragraph, index) => (
+              {news.content?.split('\n').map((paragraph, index) => (
                 <p key={index} className="mb-4 text-gray-700 leading-relaxed">
                   {paragraph}
                 </p>

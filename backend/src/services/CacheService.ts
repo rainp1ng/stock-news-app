@@ -20,7 +20,10 @@ class CacheService {
       this.client = new Redis(config.database.redis.url, {
         keyPrefix: config.database.redis.keyPrefix,
         maxRetriesPerRequest: 3,
-        retryDelayOnFailover: 100,
+        retryStrategy: (times: number) => {
+          if (times > 3) return null;
+          return Math.min(times * 100, 3000);
+        },
         lazyConnect: true,
       });
 

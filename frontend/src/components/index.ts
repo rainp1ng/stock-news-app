@@ -1,5 +1,7 @@
 export { Header } from './Header';
-export { Sidebar } from './Sidebar';
+export { default as Sidebar } from './Sidebar';
 export { NewsCard } from './NewsCard';
 export { RecommendCard } from './RecommendCard';
-export { Providers } from './Providers';
+export { default as Providers } from './Providers';
+export { Loading, LoadingCards } from './Loading';
+export { ErrorMessage, EmptyState } from './Error';

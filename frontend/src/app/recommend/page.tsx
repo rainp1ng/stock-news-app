@@ -6,14 +6,23 @@ import { Header, Sidebar, RecommendCard } from '@/components';
 import { getRecommendations, generateRecommendations } from '@/services/api';
 import { RefreshCw, Zap, AlertCircle } from 'lucide-react';
 
+const marketOptions = [
+  { value: '', label: '全部市场' },
+  { value: 'sh', label: '沪市' },
+  { value: 'sz', label: '深市' },
+  { value: 'hk', label: '港股' },
+  { value: 'us', label: '美股' },
+];
+
 export default function RecommendPage() {
   const [limit, setLimit] = useState(10);
+  const [market, setMarket] = useState('');
   const queryClient = useQueryClient();
 
   // 获取推荐列表
   const { data, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ['recommendations', limit],
-    queryFn: () => getRecommendations(limit),
+    queryKey: ['recommendations', limit, market],
+    queryFn: () => getRecommendations(limit, market || undefined),
   });
 
   // 生成推荐
@@ -48,7 +57,7 @@ export default function RecommendPage() {
                 <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} />
                 刷新
               </button>
-              
+
               <button
                 onClick={() => generateMutation.mutate()}
                 disabled={generateMutation.isPending}
@@ -57,6 +66,26 @@ export default function RecommendPage() {
                 <Zap size={16} />
                 {generateMutation.isPending ? '生成中...' : '生成推荐'}
               </button>
+            </div>
+          </div>
+
+          {/* 市场筛选 */}
+          <div className="flex items-center gap-4 mb-6">
+            <span className="text-sm text-gray-600">市场：</span>
+            <div className="flex gap-2">
+              {marketOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setMarket(option.value)}
+                  className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                    market === option.value
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 

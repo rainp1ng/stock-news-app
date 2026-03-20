@@ -22,6 +22,7 @@ export interface INews extends Document {
     relevance: number;
   }>;
   category?: string;
+  market?: 'sh' | 'sz' | 'hk' | 'us';
   viewCount: number;
   isHot: boolean;
   createdAt: Date;
@@ -89,6 +90,11 @@ const NewsSchema: Schema = new Schema(
     }],
     category: {
       type: String,
+      index: true,
+    },
+    market: {
+      type: String,
+      enum: ['sh', 'sz', 'hk', 'us'],
       index: true,
     },
     viewCount: {

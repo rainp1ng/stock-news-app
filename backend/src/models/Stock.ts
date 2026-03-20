@@ -6,7 +6,7 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 export interface IStock extends Document {
   code: string;
   name: string;
-  market: 'sh' | 'sz';
+  market: 'sh' | 'sz' | 'hk' | 'us';
   industry?: string;
   sector?: string;
   tags: string[];
@@ -36,7 +36,7 @@ const StockSchema: Schema = new Schema(
     market: {
       type: String,
       required: true,
-      enum: ['sh', 'sz'],
+      enum: ['sh', 'sz', 'hk', 'us'],
     },
     industry: {
       type: String,

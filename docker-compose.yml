@@ -1,27 +1,37 @@
 version: '3.8'
 
 services:
-  # MongoDB
+  # MongoDB 数据库
   mongodb:
-    image: mongo:7.0
-    container_name: stock-news-mongo
+    image: mongo:6
+    container_name: stock-news-mongodb
+    restart: unless-stopped
     ports:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
     environment:
-      MONGO_INITDB_DATABASE: stock-news
-    restart: unless-stopped
+      - MONGO_INITDB_DATABASE=stock-news
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # Redis
+  # Redis 缓存
   redis:
-    image: redis:7-alpine
+    image: redis:6-alpine
     container_name: stock-news-redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # 后端服务
   backend:
@@ -29,30 +39,42 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: stock-news-backend
+    restart: unless-stopped
     ports:
       - "3001:3001"
     environment:
       - NODE_ENV=production
+      - PORT=3001
+      - HOST=0.0.0.0
       - MONGODB_URI=mongodb://mongodb:27017/stock-news
       - REDIS_URL=redis://redis:6379
     depends_on:
-      - mongodb
-      - redis
-    restart: unless-stopped
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # 前端服务
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        - BACKEND_URL=http://backend:3001
     container_name: stock-news-frontend
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
+      - BACKEND_URL=http://backend:3001
     depends_on:
       - backend
-    restart: unless-stopped
 
 volumes:
   mongodb_data:

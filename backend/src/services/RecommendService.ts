@@ -29,7 +29,7 @@ export class RecommendService {
       .lean();
 
     await cacheService.set(cacheKey, recommendations, config.cache.ttl.recommendation);
-    return recommendations as IRecommendation[];
+    return recommendations as unknown as IRecommendation[];
   }
 
   /**
@@ -43,7 +43,7 @@ export class RecommendService {
       .populate('reasons.newsIds')
       .lean();
 
-    return recommendation as IRecommendation | null;
+    return recommendation as unknown as IRecommendation | null;
   }
 
   /**

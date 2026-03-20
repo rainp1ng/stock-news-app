@@ -3,10 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Header, Sidebar } from '@/components';
+import { Header, Sidebar, NewsCard } from '@/components';
 import { getStockDetail, getStockNews, getRecommendationDetail } from '@/services/api';
 import { ArrowLeft, TrendingUp, Newspaper, BarChart3 } from 'lucide-react';
-import NewsCard from '@/components/NewsCard';
 
 export default function StockDetailPage() {
   const params = useParams();

@@ -36,7 +36,7 @@ export interface Stock {
   _id: string;
   code: string;
   name: string;
-  market: 'sh' | 'sz';
+  market: 'sh' | 'sz' | 'hk' | 'us';
   industry?: string;
   sector?: string;
   tags: string[];
@@ -84,9 +84,20 @@ export interface NewsQueryParams {
   source?: string;
   category?: string;
   keyword?: string;
+  market?: string;
   page?: number;
   limit?: number;
 }
+
+// 市场类型
+export type Market = 'sh' | 'sz' | 'hk' | 'us';
+
+export const MARKET_MAP: Record<Market, { name: string; color: string }> = {
+  sh: { name: '沪市', color: 'text-red-500' },
+  sz: { name: '深市', color: 'text-blue-500' },
+  hk: { name: '港股', color: 'text-green-500' },
+  us: { name: '美股', color: 'text-purple-500' },
+};
 
 // 数据源映射
 export const SOURCE_MAP: Record<string, { name: string; url: string }> = {
@@ -102,3 +113,84 @@ export const SENTIMENT_MAP: Record<string, { label: string; color: string }> = {
   negative: { label: '利空', color: 'text-green-500' },
   neutral: { label: '中性', color: 'text-gray-500' },
 };
+
+// K线数据类型
+export interface KlineData {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+// 技术指标类型
+export interface TechnicalIndicators {
+  ma5: number;
+  ma10: number;
+  ma20: number;
+  ma60: number;
+  ema12: number;
+  ema26: number;
+  rsi: number;
+  macd: {
+    dif: number;
+    dea: number;
+    histogram: number;
+  };
+  kdj: {
+    k: number;
+    d: number;
+    j: number;
+  };
+  boll: {
+    upper: number;
+    middle: number;
+    lower: number;
+  };
+}
+
+// 策略分析类型
+export interface StrategyAnalysis {
+  code: string;
+  name: string;
+  market: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  trend: 'up' | 'down' | 'sideways';
+  probability: number;
+  trendProbabilities: Array<{
+    direction: 'up' | 'down' | 'sideways';
+    probability: number;
+    targetPrice?: number;
+    stopLoss?: number;
+    reason: string;
+    action: 'buy' | 'sell' | 'hold' | 'wait';
+    actionDesc: string;
+  }>;
+  signals: Array<{
+    type: 'buy' | 'sell' | 'hold';
+    reason: string;
+    confidence: number;
+  }>;
+  indicators: TechnicalIndicators;
+  recommendation: 'strong_buy' | 'buy' | 'hold' | 'sell' | 'strong_sell';
+  summary: string;
+  strategies: {
+    aggressive: { action: string; reason: string; risk: string };
+    moderate: { action: string; reason: string; risk: string };
+    conservative: { action: string; reason: string; risk: string };
+  };
+  lastUpdate: string;
+}
+
+// 指数行情类型
+export interface IndexQuote {
+  code: string;
+  name: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  market: string;
+}

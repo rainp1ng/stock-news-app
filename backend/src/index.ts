@@ -4,7 +4,7 @@ import websocket from '@fastify/websocket';
 import { config } from './config/index.js';
 import { databaseService, cacheService } from './services/index.js';
 import { crawlerManager } from './crawlers/index.js';
-import { newsController, stockController, recommendController } from './controllers/index.js';
+import { newsController, stockController, recommendController, quoteController, strategyController, dataController } from './controllers/index.js';
 
 /**
  * 创建 Fastify 实例
@@ -68,6 +68,26 @@ function registerRoutes() {
     instance.get('/recommendations/:code', (req, reply) => recommendController.detail(req as any, reply));
     instance.post('/recommendations/generate', (req, reply) => recommendController.generate(req as any, reply));
 
+    // 行情相关
+    instance.get('/quotes/indexes', (req, reply) => quoteController.getIndexes(req as any, reply));
+    instance.get('/quotes/:code', (req, reply) => quoteController.getQuote(req as any, reply));
+    instance.get('/quotes/:code/kline', (req, reply) => quoteController.getKline(req as any, reply));
+    instance.get('/quotes/:code/indicators', (req, reply) => quoteController.getIndicators(req as any, reply));
+
+    // 策略相关
+    instance.get('/strategy/dashboard', (req, reply) => strategyController.dashboard(req as any, reply));
+    instance.get('/strategy/:code', (req, reply) => strategyController.analyze(req as any, reply));
+    instance.post('/strategy/batch', (req, reply) => strategyController.batchAnalyze(req as any, reply));
+
+    // 数据相关
+    instance.get('/data/kline/:code', (req, reply) => dataController.getKline(req as any, reply));
+    instance.get('/data/quote/:code', (req, reply) => dataController.getQuote(req as any, reply));
+    instance.get('/data/quotes', (req, reply) => dataController.getQuotes(req as any, reply));
+    instance.get('/data/ticks/:code', (req, reply) => dataController.getTickData(req as any, reply));
+    instance.post('/data/import/kline', (req, reply) => dataController.importKline(req as any, reply));
+    instance.post('/data/update', (req, reply) => dataController.updateQuotes(req as any, reply));
+    instance.get('/data/hot-stocks', (req, reply) => dataController.getHotStocks(req as any, reply));
+
     // 爬虫管理
     instance.get('/crawler/status', async () => crawlerManager.getStatus());
     instance.post('/crawler/start', async () => {
@@ -96,7 +116,7 @@ function registerRoutes() {
       }));
 
       // 处理客户端消息
-      connection.socket.on('message', (message) => {
+      connection.socket.on('message', (message: Buffer) => {
         try {
           const data = JSON.parse(message.toString());
           console.log('收到消息:', data);

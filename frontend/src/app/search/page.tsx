@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Header, Sidebar } from '@/components';
-import { searchStocks, getStockDetail, getStockNews, Stock, News } from '@/services/api';
+import { Header, Sidebar, NewsCard } from '@/components';
+import { searchStocks, getStockDetail, getStockNews } from '@/services/api';
+import type { Stock, News } from '@/types';
 import { Search, TrendingUp, TrendingDown, Newspaper } from 'lucide-react';
 import Link from 'next/link';
-import NewsCard from '@/components/NewsCard';
 
 export default function SearchPage() {
   const [keyword, setKeyword] = useState('');

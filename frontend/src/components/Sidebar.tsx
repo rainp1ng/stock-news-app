@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  Home, 
-  Newspaper, 
-  TrendingUp, 
+import {
+  Home,
+  Newspaper,
+  TrendingUp,
   Search,
-  Zap
+  Zap,
+  LineChart,
+  Settings
 } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import clsx from 'clsx';
@@ -16,6 +18,8 @@ const navItems = [
   { href: '/', icon: Home, label: '首页' },
   { href: '/news', icon: Newspaper, label: '全部资讯' },
   { href: '/recommend', icon: TrendingUp, label: '股票推荐' },
+  { href: '/strategy', icon: LineChart, label: '策略看板' },
+  { href: '/settings', icon: Settings, label: '爬虫设置' },
   { href: '/search', icon: Search, label: '搜索' },
 ];
 
@@ -24,6 +28,13 @@ const sources = [
   { id: 'sina', name: '新浪财经', color: 'bg-red-500' },
   { id: 'eastmoney', name: '东方财富', color: 'bg-orange-500' },
   { id: 'stcn', name: '证券时报', color: 'bg-green-500' },
+];
+
+const markets = [
+  { id: 'sh', name: '沪市', color: 'bg-red-500' },
+  { id: 'sz', name: '深市', color: 'bg-blue-500' },
+  { id: 'hk', name: '港股', color: 'bg-green-500' },
+  { id: 'us', name: '美股', color: 'bg-purple-500' },
 ];
 
 export default function Sidebar() {
@@ -89,6 +100,26 @@ export default function Sidebar() {
                 >
                   <div className={clsx('w-2 h-2 rounded-full', source.color)} />
                   <span className="text-sm">{source.name}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* 市场分类 */}
+          <div className="mb-6">
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 px-3">
+              市场分类
+            </h3>
+            <div className="space-y-1">
+              {markets.map((market) => (
+                <Link
+                  key={market.id}
+                  href={`/news?market=${market.id}`}
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  <div className={clsx('w-2 h-2 rounded-full', market.color)} />
+                  <span className="text-sm">{market.name}</span>
                 </Link>
               ))}
             </div>

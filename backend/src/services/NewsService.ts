@@ -13,6 +13,7 @@ export class NewsService {
     source?: string;
     category?: string;
     keyword?: string;
+    market?: string;
     page?: number;
     limit?: number;
   } = {}): Promise<{
@@ -21,13 +22,14 @@ export class NewsService {
     page: number;
     hasMore: boolean;
   }> {
-    const { source, category, keyword, page = 1, limit = 20 } = options;
+    const { source, category, keyword, market, page = 1, limit = 20 } = options;
     const skip = (page - 1) * limit;
 
     // 构建查询条件
     const query: Record<string, unknown> = {};
     if (source) query.source = source;
     if (category) query.category = category;
+    if (market) query.market = market;
     if (keyword) {
       query.$or = [
         { title: { $regex: keyword, $options: 'i' } },
@@ -46,7 +48,7 @@ export class NewsService {
     ]);
 
     return {
-      data: data as INews[],
+      data: data as unknown as INews[],
       total,
       page,
       hasMore: skip + data.length < total,
@@ -69,7 +71,7 @@ export class NewsService {
       // 缓存结果
       await cacheService.set(cacheKey, news, config.cache.ttl.news);
     }
-    return news as INews | null;
+    return news as unknown as INews | null;
   }
 
   /**
@@ -88,7 +90,7 @@ export class NewsService {
       .lean();
 
     await cacheService.set(cacheKey, news, config.cache.ttl.news);
-    return news as INews[];
+    return news as unknown as INews[];
   }
 
   /**
@@ -140,7 +142,7 @@ export class NewsService {
       .sort({ publishTime: -1 })
       .limit(limit)
       .lean();
-    return news as INews[];
+    return news as unknown as INews[];
   }
 
   /**

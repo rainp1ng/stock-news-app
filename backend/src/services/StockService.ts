@@ -22,7 +22,7 @@ export class StockService {
       .limit(limit)
       .lean();
 
-    return stocks as IStock[];
+    return stocks as unknown as IStock[];
   }
 
   /**
@@ -39,26 +39,29 @@ export class StockService {
     if (stock) {
       await cacheService.set(cacheKey, stock, config.cache.ttl.stock);
     }
-    return stock as IStock | null;
+    return stock as unknown as IStock | null;
   }
 
   /**
    * 获取推荐股票
    */
-  async getTopRecommended(limit = 10): Promise<IStock[]> {
-    const cacheKey = `stock:recommended:${limit}`;
+  async getTopRecommended(limit = 10, market?: string): Promise<IStock[]> {
+    const cacheKey = `stock:recommended:${limit}:${market || 'all'}`;
     const cached = await cacheService.get<IStock[]>(cacheKey);
     if (cached) {
       return cached;
     }
 
-    const stocks = await Stock.find({ recommendScore: { $gt: 0 } })
+    const query: Record<string, unknown> = { recommendScore: { $gt: 0 } };
+    if (market) query.market = market;
+
+    const stocks = await Stock.find(query)
       .sort({ recommendScore: -1 })
       .limit(limit)
       .lean();
 
     await cacheService.set(cacheKey, stocks, config.cache.ttl.recommendation);
-    return stocks as IStock[];
+    return stocks as unknown as IStock[];
   }
 
   /**
@@ -70,7 +73,26 @@ export class StockService {
       .limit(limit)
       .lean();
 
-    return stocks as IStock[];
+    return stocks as unknown as IStock[];
+  }
+
+  /**
+   * 按市场获取股票
+   */
+  async getStocksByMarket(market: string, limit = 20): Promise<IStock[]> {
+    const cacheKey = `stock:market:${market}:${limit}`;
+    const cached = await cacheService.get<IStock[]>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    const stocks = await Stock.find({ market })
+      .sort({ recommendScore: -1 })
+      .limit(limit)
+      .lean();
+
+    await cacheService.set(cacheKey, stocks, config.cache.ttl.stock);
+    return stocks as unknown as IStock[];
   }
 
   /**

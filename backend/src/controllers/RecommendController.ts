@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { recommendService } from '../services/index.js';
+import { recommendService, stockService } from '../services/index.js';
 
 /**
  * 推荐控制器
@@ -10,12 +10,22 @@ export class RecommendController {
    * GET /api/recommendations
    */
   async list(request: FastifyRequest<{
-    Querystring: { limit?: number };
+    Querystring: { limit?: number; market?: string };
   }>, reply: FastifyReply) {
-    const { limit = 10 } = request.query;
+    const { limit = 10, market } = request.query;
 
     try {
-      const recommendations = await recommendService.getTodayRecommendations(limit);
+      let recommendations = await recommendService.getTodayRecommendations(limit * 2);
+
+      // 如果指定了市场，进行筛选
+      if (market) {
+        const stocksInMarket = await stockService.getStocksByMarket(market, 100);
+        const codesInMarket = new Set(stocksInMarket.map(s => s.code));
+        recommendations = recommendations.filter(r => codesInMarket.has(r.stockCode));
+        recommendations = recommendations.slice(0, limit);
+      } else {
+        recommendations = recommendations.slice(0, limit);
+      }
 
       return reply.send({
         success: true,
